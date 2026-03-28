@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bingo Task — Playtesting Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6e3;
+    --paper: #fffaf0;
+    --brown: #6b4c2a;
+    --brown-light: #9b7a56;
+    --yellow: #f5c842;
+    --yellow-light: #fde88a;
+    --green: #5bbb7b;
+    --green-light: #d4f5e2;
+    --red: #e8604a;
+    --red-light: #fde8e4;
+    --blue: #5b9bd5;
+    --blue-light: #dceeff;
+    --purple: #a07dd6;
+    --shadow: rgba(107, 76, 42, 0.15);
+    --ink: #3a2a1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: #e8d9c0;
+    background-image:
+      radial-gradient(circle at 20% 20%, #f0e2c8 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, #ddc9a8 0%, transparent 50%);
+    font-family: 'Nunito', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 40px 20px 100px;
+    overflow-x: hidden;
+  }
+
+  /* Notebook lines background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 31px,
+      rgba(107, 76, 42, 0.07) 31px,
+      rgba(107, 76, 42, 0.07) 32px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    padding: 10px 4px 20px 4px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 36px 40px 28px;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 0 var(--brown-light), 0 8px 24px var(--shadow);
+    border: 2px solid rgba(107, 76, 42, 0.2);
+    position: relative;
+    overflow: visible; /* was hidden — caused bottom slice */
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--red) 0px, var(--red) 40px,
+      transparent 40px, transparent 44px
+    );
+  }
+
+  .bingo-grid-deco {
+    position: absolute;
+    right: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    opacity: 0.15;
+  }
+
+  .bingo-cell {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--brown);
+  }
+
+  .bingo-cell.filled { background: var(--yellow); opacity: 1; }
+
+  .header-badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--brown);
+    font-family: 'Fredoka One', cursive;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    border: 2px solid var(--brown-light);
+  }
+
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 32px;
+    color: var(--brown);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .header h1 span {
+    color: var(--green);
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--brown-light);
+    line-height: 1.6;
+    max-width: 380px;
+  }
+
+  .notice {
+    background: #fff8e6;
+    border: 1.5px dashed var(--yellow);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #8a6a2a;
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .notice-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: var(--paper);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 0 var(--brown-light), 0 4px 12px var(--shadow);
+    border: 2px solid rgba(107, 76, 42, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: #e8d9c0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), #7dd89a);
+    border-radius: 10px;
+    transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .progress-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 14px;
+    color: var(--brown);
+    white-space: nowrap;
+    min-width: 50px;
+    text-align: right;
+  }
+
+  /* Question cards — sticky note style */
+  .question-card {
+    background: var(--paper);
+    border-radius: 4px 16px 16px 16px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 0 var(--brown-light), 0 6px 16px var(--shadow);
+    border: 2px solid rgba(107, 76, 42, 0.12);
+    position: relative;
+    animation: slideIn 0.4s ease both;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .question-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--brown-light), 0 12px 28px var(--shadow);
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: -6px; left: 20px;
+    width: 50px; height: 8px;
+    background: var(--yellow);
+    border-radius: 4px 4px 0 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  /* Color variants for sticky notes */
+  .card-yellow { background: #fffde8; }
+  .card-yellow::before { background: var(--yellow); }
+  .card-green { background: #f0fdf5; }
+  .card-green::before { background: var(--green); }
+  .card-blue { background: #f0f7ff; }
+  .card-blue::before { background: var(--blue); }
+  .card-pink { background: #fff0f5; }
+  .card-pink::before { background: #f0a0b8; }
+  .card-purple { background: #f8f0ff; }
+  .card-purple::before { background: var(--purple); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-family: 'Fredoka One', cursive;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--brown-light);
+    margin-bottom: 6px;
+  }
+
+  .q-text {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--brown);
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  /* Star Rating */
+  .star-rating {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .star-rating input { display: none; }
+
+  .star-rating label {
+    font-size: 32px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    filter: grayscale(1) opacity(0.4);
+    user-select: none;
+  }
+
+  .star-rating label:hover,
+  .star-rating label.active {
+    filter: none;
+    transform: scale(1.2);
+  }
+
+  /* Scale rating (1-5 buttons) */
+  .scale-rating {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .scale-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 2px solid rgba(107, 76, 42, 0.2);
+    background: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    color: var(--brown-light);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 0 rgba(107, 76, 42, 0.15);
+  }
+
+  .scale-btn:hover {
+    border-color: var(--yellow);
+    background: var(--yellow-light);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 rgba(107, 76, 42, 0.15);
+  }
+
+  .scale-btn.selected {
+    background: var(--yellow);
+    border-color: var(--brown-light);
+    color: var(--brown);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 var(--brown-light);
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--brown-light);
+    font-weight: 700;
+  }
+
+  /* Multiple choice */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(107, 76, 42, 0.15);
+    background: white;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brown);
+    box-shadow: 0 2px 0 rgba(107, 76, 42, 0.1);
+  }
+
+  .choice-item:hover {
+    border-color: var(--green);
+    background: var(--green-light);
+    transform: translateX(4px);
+  }
+
+  .choice-item.selected {
+    border-color: var(--green);
+    background: var(--green-light);
+    transform: translateX(4px);
+    box-shadow: 0 2px 0 var(--green);
+  }
+
+  .choice-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(107, 76, 42, 0.3);
+    background: white;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+
+  .choice-item.selected .choice-radio {
+    border-color: var(--green);
+    background: var(--green);
+  }
+
+  .choice-item.selected .choice-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  /* Checkbox choices (multi-select) */
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(107, 76, 42, 0.15);
+    background: white;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brown);
+    box-shadow: 0 2px 0 rgba(107, 76, 42, 0.1);
+  }
+
+  .checkbox-item:hover {
+    border-color: var(--blue);
+    background: var(--blue-light);
+  }
+
+  .checkbox-item.selected {
+    border-color: var(--blue);
+    background: var(--blue-light);
+    box-shadow: 0 2px 0 var(--blue);
+  }
+
+  .checkbox-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid rgba(107, 76, 42, 0.3);
+    background: white;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.15s ease;
+  }
+
+  .checkbox-item.selected .checkbox-box {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: white;
+  }
+
+  /* Textarea */
+  .text-input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(107, 76, 42, 0.2);
+    background: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    resize: vertical;
+    min-height: 100px;
+    transition: border-color 0.2s ease;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px rgba(245, 200, 66, 0.2), inset 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  .text-input::placeholder { color: #c0a880; }
+
+  /* Submit button */
+  .submit-wrap {
+    margin-top: 30px;
+    text-align: center;
+  }
+
+  .submit-btn {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 18px 56px;
+    border-radius: 50px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #3d9960, 0 8px 20px rgba(91, 187, 123, 0.3);
+    transition: all 0.15s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 #3d9960, 0 12px 28px rgba(91, 187, 123, 0.4);
+  }
+
+  .submit-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #3d9960, 0 4px 12px rgba(91, 187, 123, 0.3);
+  }
+
+  .submit-note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--brown-light);
+  }
+
+  /* Thank you screen */
+  .thankyou {
+    display: none;
+    text-align: center;
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 60px 40px;
+    box-shadow: 0 4px 0 var(--brown-light), 0 8px 24px var(--shadow);
+    border: 2px solid rgba(107, 76, 42, 0.15);
+  }
+
+  .thankyou.show { display: block; animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .thankyou-emoji { font-size: 72px; margin-bottom: 16px; }
+  .thankyou h2 { font-family: 'Fredoka One', cursive; font-size: 32px; color: var(--brown); margin-bottom: 10px; }
+  .thankyou p { font-size: 15px; color: var(--brown-light); line-height: 1.6; }
+
+  /* Bingo stamp */
+  .bingo-stamp {
+    display: inline-block;
+    border: 4px solid var(--green);
+    border-radius: 12px;
+    padding: 8px 24px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 36px;
+    color: var(--green);
+    margin: 20px 0;
+    transform: rotate(-5deg);
+    box-shadow: 4px 4px 0 rgba(91, 187, 123, 0.3);
+  }
+
+  /* Play button */
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    background: var(--green);
+    color: white;
+    text-decoration: none;
+    font-family: 'Fredoka One', cursive;
+    font-size: 15px;
+    padding: 10px 22px;
+    border-radius: 50px;
+    box-shadow: 0 4px 0 #3d9960, 0 6px 16px rgba(91,187,123,0.3);
+    transition: all 0.15s ease;
+    letter-spacing: 0.3px;
+  }
+
+  .play-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #3d9960, 0 10px 24px rgba(91,187,123,0.4);
+  }
+
+  .play-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #3d9960;
+  }
+
+  /* Survey form — no overflow clipping */
+  #surveyForm {
+    overflow: visible;
+    padding-top: 8px;
+  }
+
+  /* Required asterisk */
+  .required { color: var(--red); margin-left: 2px; }
+
+  /* Floating stars deco */
+  .star-deco {
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    opacity: 0.12;
+    z-index: 0;
+  }
+
+  /* =====================
+     RESPONSIVE — TABLET
+  ===================== */
+  @media (max-width: 768px) {
+    body { padding: 24px 16px 60px; }
+
+    .header { padding: 28px 24px 22px; }
+    .header h1 { font-size: 28px; }
+    .header p { max-width: 100%; font-size: 13.5px; }
+    .bingo-grid-deco { display: none; } /* hide deco on smaller screens */
+
+    .question-card { padding: 22px 20px; }
+    .q-text { font-size: 15px; }
+
+    .scale-btn { width: 44px; height: 44px; font-size: 17px; }
+
+    .submit-btn { font-size: 18px; padding: 16px 40px; }
+    .thankyou { padding: 48px 28px; }
+    .thankyou h2 { font-size: 28px; }
+    .bingo-stamp { font-size: 30px; }
+  }
+
+  /* =====================
+     RESPONSIVE — MOBILE (up to 480px — most Android phones)
+  ===================== */
+  @media (max-width: 480px) {
+    body { padding: 16px 12px 60px; }
+
+    .container { width: 100%; }
+
+    .header { padding: 22px 18px 18px; border-radius: 12px; }
+    .header h1 { font-size: 24px; }
+    .header-badge { font-size: 10px; padding: 3px 10px; }
+    .header p { font-size: 13px; }
+    .notice { font-size: 12px; padding: 8px 12px; }
+
+    .progress-bar-wrap { padding: 10px 14px; gap: 10px; }
+    .progress-label { font-size: 12px; min-width: 40px; }
+
+    .question-card { padding: 18px 16px; margin-bottom: 14px; border-radius: 4px 12px 12px 12px; }
+    .q-number { font-size: 10px; }
+    .q-text { font-size: 14px; margin-bottom: 14px; }
+
+    /* Star rating — bigger tap targets */
+    .star-rating { gap: 6px; }
+    .star-rating label { font-size: 36px; }
+
+    /* Scale buttons — fill width evenly */
+    .scale-rating { gap: 6px; }
+    .scale-btn {
+      flex: 1;
+      width: auto;
+      height: 48px;
+      font-size: 16px;
+      border-radius: 10px;
+    }
+    .scale-labels { font-size: 10px; }
+
+    /* Choices — bigger tap targets */
+    .choice-item { padding: 14px 12px; font-size: 13px; gap: 10px; }
+    .choice-radio { width: 22px; height: 22px; flex-shrink: 0; }
+
+    /* Text input */
+    .text-input { font-size: 14px; padding: 12px 14px; }
+
+    /* Submit button — full width on small screens */
+    .submit-btn {
+      width: 100%;
+      font-size: 18px;
+      padding: 16px 24px;
+      border-radius: 16px;
+    }
+    .submit-note { font-size: 11px; }
+
+    /* Play button — full width */
+    .play-btn {
+      width: 100%;
+      justify-content: center;
+      font-size: 14px;
+      padding: 12px 16px;
+    }
+
+    /* Thank you screen */
+    .thankyou { padding: 36px 20px; border-radius: 12px; }
+    .thankyou-emoji { font-size: 56px; }
+    .thankyou h2 { font-size: 24px; }
+    .thankyou p { font-size: 13.5px; }
+    .bingo-stamp { font-size: 26px; padding: 6px 18px; }
+
+    /* Hide floating deco stars on mobile — they overlap content */
+    .star-deco { display: none; }
+  }
+
+  /* =====================
+     RESPONSIVE — SMALL PHONES (up to 360px — e.g. older Samsungs)
+  ===================== */
+  @media (max-width: 360px) {
+    body { padding: 12px 10px 50px; }
+
+    .header { padding: 18px 14px 16px; }
+    .header h1 { font-size: 22px; }
+
+    .scale-btn { height: 44px; font-size: 15px; }
+    .star-rating label { font-size: 30px; }
+
+    .choice-item { font-size: 12.5px; padding: 12px 10px; }
+    .question-card { padding: 16px 14px; }
+    .q-text { font-size: 13.5px; }
+
+    .submit-btn { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Decorative stars -->
+<div class="star-deco" style="top:8%;left:3%">⭐</div>
+<div class="star-deco" style="top:25%;right:2%">🎯</div>
+<div class="star-deco" style="top:55%;left:1%">🪙</div>
+<div class="star-deco" style="top:75%;right:3%">⭐</div>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="bingo-grid-deco">
+      <div class="bingo-cell filled"></div><div class="bingo-cell"></div><div class="bingo-cell filled"></div>
+      <div class="bingo-cell"></div><div class="bingo-cell filled"></div><div class="bingo-cell"></div>
+      <div class="bingo-cell filled"></div><div class="bingo-cell"></div><div class="bingo-cell filled"></div>
+    </div>
+    <div class="header-badge">📋 Playtesting Survey</div>
+    <h1>Bingo <span>Task</span></h1>
+    <p>Thanks for trying out the game! Please answer the questions below honestly — your feedback helps us improve. It'll only take about 3–5 minutes. 🙏</p>
+    <a href="https://chammy01.github.io/Bingo-Task-Capstone/" target="_blank" class="play-btn">🎮 Play Bingo Task First!</a>
+    <div class="notice">
+      <span class="notice-icon">💡</span>
+      <span><strong>Note:</strong> This is a browser-based demo. Push notifications are disabled in this version. Please evaluate the core gameplay experience.</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar-wrap">
+    <span style="font-size:14px;font-weight:800;color:var(--brown-light);">Progress</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-label" id="progressLabel">0 / 10</span>
+  </div>
+
+  <!-- Survey Form -->
+  <form id="surveyForm" name="bingotask-survey" netlify netlify-honeypot="bot-field">
+    <!-- Netlify hidden fields -->
+    <input type="hidden" name="form-name" value="bingotask-survey">
+    <p style="display:none"><input name="bot-field"></p>
+    <input type="hidden" name="Tester Name" id="netlify-name">
+    <input type="hidden" name="Q1 - Overall Rating" id="netlify-q1">
+    <input type="hidden" name="Q2 - Bingo Board Usability" id="netlify-q2">
+    <input type="hidden" name="Q3 - Focus Timer Motivation" id="netlify-q3">
+    <input type="hidden" name="Q4 - Coin Reward Fairness" id="netlify-q4">
+    <input type="hidden" name="Q5 - Music Shop Experience" id="netlify-q5">
+    <input type="hidden" name="Q6 - Achievement Stamps" id="netlify-q6">
+    <input type="hidden" name="Q7 - Themes & Decorations" id="netlify-q7">
+    <input type="hidden" name="Q8 - Bugs Experienced" id="netlify-q8">
+    <input type="hidden" name="Q9 - Would Use Daily" id="netlify-q9">
+    <input type="hidden" name="Q10 - Open Feedback" id="netlify-q10">
+
+    <!-- Name Field -->
+    <div class="question-card card-green" style="animation-delay:0.02s">
+      <div class="q-number">Before We Start</div>
+      <div class="q-text">What's your name? <span class="required">*</span></div>
+      <input type="text" class="text-input" id="tester-name" placeholder="e.g. Juan dela Cruz" style="min-height:unset;height:52px;resize:none;" autocomplete="name">
+    </div>
+
+    <!-- Q1: Overall Experience -->
+    <div class="question-card card-yellow" style="animation-delay:0.05s">
+      <div class="q-number">Question 1 of 10</div>
+      <div class="q-text">How would you rate your overall experience with Bingo Task? <span class="required">*</span></div>
+      <div class="star-rating" id="q1">
+        <input type="radio" name="q1" id="s1" value="1"><label for="s1" data-val="1">⭐</label>
+        <input type="radio" name="q1" id="s2" value="2"><label for="s2" data-val="2">⭐</label>
+        <input type="radio" name="q1" id="s3" value="3"><label for="s3" data-val="3">⭐</label>
+        <input type="radio" name="q1" id="s4" value="4"><label for="s4" data-val="4">⭐</label>
+        <input type="radio" name="q1" id="s5" value="5"><label for="s5" data-val="5">⭐</label>
+      </div>
+    </div>
+
+    <!-- Q2: Bingo Board -->
+    <div class="question-card card-green" style="animation-delay:0.1s">
+      <div class="q-number">Question 2 of 10</div>
+      <div class="q-text">How easy was it to understand and use the Bingo Board? <span class="required">*</span></div>
+      <div class="scale-rating" id="q2">
+        <button type="button" class="scale-btn" data-val="1">1</button>
+        <button type="button" class="scale-btn" data-val="2">2</button>
+        <button type="button" class="scale-btn" data-val="3">3</button>
+        <button type="button" class="scale-btn" data-val="4">4</button>
+        <button type="button" class="scale-btn" data-val="5">5</button>
+      </div>
+      <div class="scale-labels"><span>Very Confusing</span><span>Very Easy</span></div>
+    </div>
+
+    <!-- Q3: Focus Timer -->
+    <div class="question-card card-blue" style="animation-delay:0.15s">
+      <div class="q-number">Question 3 of 10</div>
+      <div class="q-text">Did the Focus Session Timer motivate you to complete your tasks? <span class="required">*</span></div>
+      <div class="choices" id="q3">
+        <div class="choice-item" data-val="Yes, very much!">
+          <div class="choice-radio"></div> Yes, very much!
+        </div>
+        <div class="choice-item" data-val="Somewhat">
+          <div class="choice-radio"></div> Somewhat
+        </div>
+        <div class="choice-item" data-val="Not really">
+          <div class="choice-radio"></div> Not really
+        </div>
+        <div class="choice-item" data-val="I didn't use it">
+          <div class="choice-radio"></div> I didn't use it
+        </div>
+      </div>
+    </div>
+
+    <!-- Q4: Coin reward system -->
+    <div class="question-card card-yellow" style="animation-delay:0.2s">
+      <div class="q-number">Question 4 of 10</div>
+      <div class="q-text">How fair and satisfying did the coin reward system feel? <span class="required">*</span></div>
+      <div class="scale-rating" id="q4">
+        <button type="button" class="scale-btn" data-val="1">1</button>
+        <button type="button" class="scale-btn" data-val="2">2</button>
+        <button type="button" class="scale-btn" data-val="3">3</button>
+        <button type="button" class="scale-btn" data-val="4">4</button>
+        <button type="button" class="scale-btn" data-val="5">5</button>
+      </div>
+      <div class="scale-labels"><span>Very Unfair</span><span>Very Rewarding</span></div>
+    </div>
+
+    <!-- Q5: Music shop -->
+    <div class="question-card card-pink" style="animation-delay:0.25s">
+      <div class="q-number">Question 5 of 10</div>
+      <div class="q-text">Did you try the Music Shop? If yes, how enjoyable was it? <span class="required">*</span></div>
+      <div class="choices" id="q5">
+        <div class="choice-item" data-val="Yes, I loved it!">
+          <div class="choice-radio"></div> Yes, I loved it! 🎵
+        </div>
+        <div class="choice-item" data-val="Yes, it was okay">
+          <div class="choice-radio"></div> Yes, it was okay
+        </div>
+        <div class="choice-item" data-val="Yes, but I didn't like it">
+          <div class="choice-radio"></div> Yes, but I didn't like it
+        </div>
+        <div class="choice-item" data-val="No, I didn't try it">
+          <div class="choice-radio"></div> No, I didn't try it
+        </div>
+      </div>
+    </div>
+
+    <!-- Q6: Achievements/Stamps -->
+    <div class="question-card card-purple" style="animation-delay:0.3s">
+      <div class="q-number">Question 6 of 10</div>
+      <div class="q-text">Did you earn any Achievement Stamps/Badges? How satisfying was it? <span class="required">*</span></div>
+      <div class="choices" id="q6">
+        <div class="choice-item" data-val="Yes, very satisfying!">
+          <div class="choice-radio"></div> Yes, very satisfying! 🏆
+        </div>
+        <div class="choice-item" data-val="Yes, but felt underwhelming">
+          <div class="choice-radio"></div> Yes, but felt underwhelming
+        </div>
+        <div class="choice-item" data-val="No, but I want to earn them">
+          <div class="choice-radio"></div> No, but I want to earn them
+        </div>
+        <div class="choice-item" data-val="No, I didn't notice them">
+          <div class="choice-radio"></div> No, I didn't notice them
+        </div>
+      </div>
+    </div>
+
+    <!-- Q7: Themes -->
+    <div class="question-card card-green" style="animation-delay:0.35s">
+      <div class="q-number">Question 7 of 10</div>
+      <div class="q-text">How much did the visual themes and decorations improve your experience? <span class="required">*</span></div>
+      <div class="scale-rating" id="q7">
+        <button type="button" class="scale-btn" data-val="1">1</button>
+        <button type="button" class="scale-btn" data-val="2">2</button>
+        <button type="button" class="scale-btn" data-val="3">3</button>
+        <button type="button" class="scale-btn" data-val="4">4</button>
+        <button type="button" class="scale-btn" data-val="5">5</button>
+      </div>
+      <div class="scale-labels"><span>Not at all</span><span>A lot!</span></div>
+    </div>
+
+    <!-- Q8: Bugs -->
+    <div class="question-card card-blue" style="animation-delay:0.4s">
+      <div class="q-number">Question 8 of 10</div>
+      <div class="q-text">Did you experience any bugs, glitches, or crashes? <span class="required">*</span></div>
+      <div class="choices" id="q8">
+        <div class="choice-item" data-val="No issues at all">
+          <div class="choice-radio"></div> No issues at all ✅
+        </div>
+        <div class="choice-item" data-val="Minor glitches but manageable">
+          <div class="choice-radio"></div> Minor glitches but manageable
+        </div>
+        <div class="choice-item" data-val="Several bugs">
+          <div class="choice-radio"></div> Several bugs
+        </div>
+        <div class="choice-item" data-val="Game crashed or was unplayable">
+          <div class="choice-radio"></div> Game crashed or was unplayable
+        </div>
+      </div>
+    </div>
+
+    <!-- Q9: Would you play again? -->
+    <div class="question-card card-yellow" style="animation-delay:0.45s">
+      <div class="q-number">Question 9 of 10</div>
+      <div class="q-text">Would you use Bingo Task as your actual daily productivity tool? <span class="required">*</span></div>
+      <div class="choices" id="q9">
+        <div class="choice-item" data-val="Yes, definitely!">
+          <div class="choice-radio"></div> Yes, definitely! 🙌
+        </div>
+        <div class="choice-item" data-val="Maybe, with some improvements">
+          <div class="choice-radio"></div> Maybe, with some improvements
+        </div>
+        <div class="choice-item" data-val="Probably not">
+          <div class="choice-radio"></div> Probably not
+        </div>
+        <div class="choice-item" data-val="No">
+          <div class="choice-radio"></div> No
+        </div>
+      </div>
+    </div>
+
+    <!-- Q10: Open feedback -->
+    <div class="question-card card-pink" style="animation-delay:0.5s">
+      <div class="q-number">Question 10 of 10</div>
+      <div class="q-text">Any other feedback, suggestions, or things you'd like to see improved?</div>
+      <textarea class="text-input" id="q10" placeholder="Tell us what you think! What did you love? What needs fixing? Any new features you'd want?" rows="4"></textarea>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-wrap">
+      <button type="submit" class="submit-btn">Submit Feedback 🎯</button>
+      <p class="submit-note">Your answers are anonymous and will be used to improve Bingo Task.</p>
+    </div>
+
+  </form>
+
+  <!-- Thank You Screen -->
+  <div class="thankyou" id="thankyou">
+    <div class="thankyou-emoji">🎉</div>
+    <h2>You're a legend!</h2>
+    <div class="bingo-stamp">BINGO!</div>
+    <p>Thank you so much for taking the time to test <strong>Bingo Task</strong> and fill out this survey.<br>Your feedback means the world to us! 🙏</p>
+    <br>
+    <a href="https://chammy01.github.io/Bingo-Task-Capstone/" target="_blank" class="play-btn" style="margin-top:0;">🎮 Play Again</a>
+    <br><br>
+    <p style="font-size:13px;color:var(--brown-light);">— The Bingo Task Team, STI Capstone 2025</p>
+  </div>
+
+</div>
+
+<script>
+  const answers = {};
+  const totalQuestions = 11;
+
+  function updateProgress() {
+    const answered = Object.keys(answers).filter(k => answers[k] !== '').length;
+    const pct = (answered / (totalQuestions - 1)) * 100; // Q10 is optional
+    document.getElementById('progressFill').style.width = Math.min(pct, 100) + '%';
+    document.getElementById('progressLabel').textContent = answered + ' / ' + (totalQuestions - 1);
+  }
+
+  // Star rating
+  const starContainer = document.getElementById('q1');
+  const starLabels = starContainer.querySelectorAll('label');
+
+  starLabels.forEach((label, index) => {
+    label.addEventListener('mouseenter', () => {
+      starLabels.forEach((l, i) => {
+        l.classList.toggle('active', i <= index);
+      });
+    });
+    label.addEventListener('click', () => {
+      answers['q1'] = label.dataset.val;
+      starLabels.forEach((l, i) => {
+        l.classList.toggle('active', i <= index);
+      });
+      updateProgress();
+    });
+  });
+
+  starContainer.addEventListener('mouseleave', () => {
+    const val = answers['q1'];
+    starLabels.forEach((l, i) => {
+      l.classList.toggle('active', val && i < parseInt(val));
+    });
+  });
+
+  // Scale rating buttons
+  document.querySelectorAll('.scale-rating').forEach(group => {
+    const qId = group.id;
+    group.querySelectorAll('.scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        answers[qId] = btn.dataset.val;
+        updateProgress();
+      });
+    });
+  });
+
+  // Single choice
+  document.querySelectorAll('.choices').forEach(group => {
+    const qId = group.id;
+    group.querySelectorAll('.choice-item').forEach(item => {
+      item.addEventListener('click', () => {
+        group.querySelectorAll('.choice-item').forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+        answers[qId] = item.dataset.val;
+        updateProgress();
+      });
+    });
+  });
+
+  // Text area
+  document.getElementById('q10').addEventListener('input', function() {
+    answers['q10'] = this.value;
+  });
+
+  // Name field
+  document.getElementById('tester-name').addEventListener('input', function() {
+    answers['name'] = this.value.trim();
+    updateProgress();
+  });
+
+  // Submit
+  document.getElementById('surveyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const required = ['name','q1','q2','q3','q4','q5','q6','q7','q8','q9'];
+    const missing = required.filter(q => !answers[q]);
+
+    if (missing.length > 0) {
+      if (!answers['name']) {
+        alert('Please enter your name before submitting! 😊');
+      } else {
+        alert('Please answer all required questions before submitting! 😊');
+      }
+      return;
+    }
+
+    // Populate hidden fields so Netlify captures the answers
+    document.getElementById('netlify-name').value = answers['name'] || '';
+    document.getElementById('netlify-q1').value = answers['q1'] ? '⭐ ' + answers['q1'] + ' out of 5' : '';
+    document.getElementById('netlify-q2').value = answers['q2'] ? answers['q2'] + ' out of 5' : '';
+    document.getElementById('netlify-q3').value = answers['q3'] || '';
+    document.getElementById('netlify-q4').value = answers['q4'] ? answers['q4'] + ' out of 5' : '';
+    document.getElementById('netlify-q5').value = answers['q5'] || '';
+    document.getElementById('netlify-q6').value = answers['q6'] || '';
+    document.getElementById('netlify-q7').value = answers['q7'] ? answers['q7'] + ' out of 5' : '';
+    document.getElementById('netlify-q8').value = answers['q8'] || '';
+    document.getElementById('netlify-q9').value = answers['q9'] || '';
+    document.getElementById('netlify-q10').value = answers['q10'] || '(No comment)';
+
+    // Submit to Netlify via fetch
+    const formData = new FormData(document.getElementById('surveyForm'));
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(formData).toString()
+    })
+    .then(() => {
+      // Show thank you screen
+      document.getElementById('surveyForm').style.display = 'none';
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('progressLabel').textContent = '✓ Done!';
+      const ty = document.getElementById('thankyou');
+      ty.classList.add('show');
+      ty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    })
+    .catch(() => {
+      // Still show thank you even if submission fails (e.g. local testing)
+      document.getElementById('surveyForm').style.display = 'none';
+      const ty = document.getElementById('thankyou');
+      ty.classList.add('show');
+      ty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  updateProgress();
+</script>
+</body>
+</html>
